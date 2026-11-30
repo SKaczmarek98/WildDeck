@@ -8,8 +8,8 @@ use WildDeck\Cards\Card;
 use WildDeck\Cards\CardCollection;
 use WildDeck\Cards\Deck;
 use WildDeck\Combat\Exception\CardNotInHandException;
-use WildDeck\Combat\Exception\CombatantNotInCombatException;
 use WildDeck\Combat\Exception\CombatAlreadyEndedException;
+use WildDeck\Combat\Exception\CombatantNotInCombatException;
 use WildDeck\Combat\Exception\NoAliveCombatantFoundException;
 use WildDeck\Combat\Exception\NoManaToPlayCardException;
 use WildDeck\Combat\Exception\NotEnoughCardsToStartCombatException;
@@ -18,6 +18,8 @@ use WildDeck\Combat\Exception\RequirementNotSatisfiedException;
 use WildDeck\Combatant\CombatantInterface;
 use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
+use WildDeck\Dice\DiceRollerInterface;
+use WildDeck\Dice\RandomDiceRoller;
 
 class Combat implements CombatInterface
 {
@@ -37,6 +39,8 @@ class Combat implements CombatInterface
     private CardCollection $drawPile;
     private CardCollection $discardPile;
     private ?CombatOutcome $outcome = null;
+    private readonly DiceRollerInterface $diceRoller;
+    private readonly InitiativeResolver $initiativeResolver;
 
 
     /**
@@ -48,13 +52,17 @@ class Combat implements CombatInterface
         array  $enemies,
         Deck   $deck
     ) {
+        $this->diceRoller = new RandomDiceRoller();
+        $this->initiativeResolver = new InitiativeResolver($this->diceRoller);
         $this->drawPile = new CardCollection();
         $this->discardPile = new CardCollection();
         $this->player = $player;
         $this->enemies = $enemies;
-        $this->combatants = array_merge(
-            [$player],
-            $enemies,
+        $this->combatants = $this->initiativeResolver->determineTurnOrder(
+            array_merge(
+                [$player],
+                $enemies,
+            )
         );
         $this->currentCombatantIndex = 0;
 
@@ -123,26 +131,14 @@ class Combat implements CombatInterface
         }
     }
 
+    public function isEnded(): bool
+    {
+        return $this->outcome !== null;
+    }
+
     private function getCurrentCombatant(): CombatantInterface
     {
         return $this->combatants[$this->currentCombatantIndex];
-    }
-
-    private function performEnemyTurn(Enemy $enemy): void
-    {
-        $enemy->attack($this->player);
-    }
-
-    public function drawCardFor(
-        Player $player
-    ): void {
-        $card = $this->drawPile->takeFirst();
-
-        if ($card === null) {
-            return;
-        }
-
-        $player->getHand()->add($card);
     }
 
     private function checkCombatEnd(): void
@@ -162,11 +158,6 @@ class Combat implements CombatInterface
         $this->outcome = CombatOutcome::VICTORY;
     }
 
-    public function isEnded(): bool
-    {
-        return $this->outcome !== null;
-    }
-
     private function moveToNextAliveCombatant(): void
     {
         $combatantsCount = count($this->combatants);
@@ -181,6 +172,23 @@ class Combat implements CombatInterface
         }
 
         throw new NoAliveCombatantFoundException();
+    }
+
+    public function drawCardFor(
+        Player $player
+    ): void {
+        $card = $this->drawPile->takeFirst();
+
+        if ($card === null) {
+            return;
+        }
+
+        $player->getHand()->add($card);
+    }
+
+    private function performEnemyTurn(Enemy $enemy): void
+    {
+        $enemy->attack($this->player);
     }
 
     public function playCard(

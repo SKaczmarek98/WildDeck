@@ -19,4 +19,7 @@ interface CombatantInterface
     public function addStatus(StatusInterface $status): void;
 
     public function processStatuses(): void;
+
+    public function getInitiativeModifier(): int;
+
 }

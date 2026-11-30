@@ -13,6 +13,7 @@ class Player extends AbstractCombatant
     private const int MAX_LIFE_POINTS = 20;
     private const int MAX_MANA_POINTS = 3;
     private const int MIN_MANA_POINTS = 0;
+    private const int INITIATIVE = 10;
 
 
     private CardCollection $hand;
@@ -70,4 +71,8 @@ class Player extends AbstractCombatant
         );
     }
 
+    public function getInitiativeModifier(): int
+    {
+        return self::INITIATIVE;
+    }
 }

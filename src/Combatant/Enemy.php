@@ -6,6 +6,8 @@ namespace WildDeck\Combatant;
 
 class Enemy extends AbstractCombatant
 {
+    private const int INITIATIVE = 0;
+
     public function __construct(
         string      $name,
         int         $maxLifePoints,
@@ -18,4 +20,11 @@ class Enemy extends AbstractCombatant
     {
         $target->takeDamage($this->attackDamage);
     }
+
+    public function getInitiativeModifier(): int
+    {
+        return self::INITIATIVE;
+    }
+
+
 }
