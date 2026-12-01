@@ -54,30 +54,33 @@ PvP is not a current requirement.
 - [x] Poison
 - [x] Regeneration
 - [x] Basic Enemy fixed-damage attack
+- [x] Initiative: d20 roll + Combatant modifier, stable turn order
 - [x] PHPUnit coverage for core Combat flow
 
 ## Combat mechanics
 
-### Initiative — NEXT
+### Initiative — DONE (core)
 
-Goal: Combat order should eventually be determined at Combat start instead of always following constructor order.
+Combat order is determined once at Combat start, independently of constructor order.
 
-- [ ] Each Combatant rolls initiative when Combat begins.
-- [ ] Combatants can have an intrinsic initiative modifier.
-- [ ] Sort Combatants by final initiative result.
-- [ ] Define deterministic tie-breaking.
-- [ ] Keep random rolling testable and deterministic in tests.
+- [x] Each Combatant rolls initiative when Combat begins (`1k20`).
+- [x] Combatants provide an intrinsic initiative modifier.
+- [x] Sort Combatants by descending final initiative.
+- [x] Equal totals preserve the original participant order (stable tie-breaking).
+- [x] Dice rolling is injectable and deterministic in tests.
+- [x] Integration tests cover Player-first, Enemy-first, turn order, and lethal opening attacks.
 
-Possible initiative formula:
+Implemented formula:
 
 ```text
-dice roll
+d20 roll
 + Combatant initiative modifier
-+ situational modifier
 = final initiative
 ```
 
-Situational modifiers should represent the encounter rather than permanently changing the Combatant.
+### Situational initiative modifiers — LATER
+
+- [ ] Support encounter-specific initiative bonuses or penalties without permanently changing the Combatant.
 
 Examples:
 
@@ -85,6 +88,8 @@ Examples:
 - enemies jumping out of bushes,
 - temporary slow,
 - temporary initiative bonus.
+
+Guaranteed first actions or surprise rounds should be treated as separate gameplay decisions, not automatically represented with arbitrary huge modifier values.
 
 Do not design a large encounter modifier framework before one is actually needed.
 
@@ -354,17 +359,18 @@ Move an idea into a planned section only when we decide to actually build it.
 
 This is guidance, not a hard commitment:
 
-1. Initiative.
-2. First richer Enemy Action, e.g. Poison or Burn.
-3. Stun.
-4. Armor / damage-resolution work.
-5. Fatigue and Damage Boost.
-6. Further Mana/Stamina modifiers (temporary/max mana boosts).
-7. Card-play limit debuff.
-8. Temporary Cards.
-9. Persistent Deck / multiple Combats.
-10. Rewards, Gold, drops.
-11. Items / Trinkets.
-12. More advanced Enemy AI and bosses.
+1. First richer Enemy Action, e.g. Poison or Burn.
+2. Stun.
+3. Armor / damage-resolution work.
+4. Fatigue and Damage Boost.
+5. Further Mana/Stamina modifiers (temporary/max mana boosts).
+6. Card-play limit debuff.
+7. Temporary Cards.
+8. Persistent Deck / multiple Combats.
+9. Rewards, Gold, drops.
+10. Items / Trinkets.
+11. More advanced Enemy AI and bosses.
+
+Core initiative is complete. Situational initiative modifiers remain a separate later enhancement.
 
 Reorder this list when implementation teaches us something new.
