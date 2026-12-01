@@ -18,7 +18,6 @@ use WildDeck\Combat\Exception\RequirementNotSatisfiedException;
 use WildDeck\Combatant\CombatantInterface;
 use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
-use WildDeck\Dice\DiceRollerInterface;
 use WildDeck\Dice\RandomDiceRoller;
 
 class Combat implements CombatInterface
@@ -39,7 +38,6 @@ class Combat implements CombatInterface
     private CardCollection $drawPile;
     private CardCollection $discardPile;
     private ?CombatOutcome $outcome = null;
-    private readonly DiceRollerInterface $diceRoller;
     private readonly InitiativeResolver $initiativeResolver;
 
 
@@ -48,12 +46,14 @@ class Combat implements CombatInterface
      * @var Player[]
      */
     public function __construct(
-        Player $player,
-        array  $enemies,
-        Deck   $deck
+        Player              $player,
+        array               $enemies,
+        Deck                $deck,
+        ?InitiativeResolver $initiativeResolver = null,
     ) {
-        $this->diceRoller = new RandomDiceRoller();
-        $this->initiativeResolver = new InitiativeResolver($this->diceRoller);
+        $initiativeResolver ??= new InitiativeResolver(
+            new RandomDiceRoller()
+        );
         $this->drawPile = new CardCollection();
         $this->discardPile = new CardCollection();
         $this->player = $player;

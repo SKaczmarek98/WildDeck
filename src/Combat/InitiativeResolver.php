@@ -10,7 +10,7 @@ use WildDeck\Dice\DiceRollerInterface;
 
 class InitiativeResolver
 {
-    private const string INITIATIVE_DICE = '1k10';
+    private const string INITIATIVE_DICE = '1k20';
 
     private const string COMBATANT = 'combatant';
     private const string INITIATIVE = 'initiative';

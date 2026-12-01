@@ -9,7 +9,6 @@ use PHPUnit\Framework\TestCase;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\CardEffect;
 use WildDeck\Cards\Deck;
-use WildDeck\Combat\Combat;
 use WildDeck\Combat\Exception\CardNotInHandException;
 use WildDeck\Combat\Exception\CombatAlreadyEndedException;
 use WildDeck\Combat\Exception\NoManaToPlayCardException;
@@ -38,7 +37,7 @@ final class CardPlayTest extends TestCase
             new CardEffect(new DamageEffect(3), new SelectedOpponentTarget()),
             new CardEffect(new HealEffect(3), new SelfTargetResolver()),
         ], cost: 1);
-        $combat = new Combat($player, [$first, $second], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $second], TestHelper::createDeck($card));
         $player->takeDamage(10);
 
         $combat->playCard($player, $card, $second);
@@ -63,7 +62,7 @@ final class CardPlayTest extends TestCase
         $card = new Card('Heal opponent', [
             new CardEffect(new HealEffect(5), new SelectedOpponentTarget()),
         ]);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
         $enemy->takeDamage(3);
 
         $combat->playCard($player, $card, $enemy);
@@ -85,7 +84,7 @@ final class CardPlayTest extends TestCase
             new Card('Filler 4', []),
             new Card('Filler 5', []),
         ]);
-        $combat = new Combat($player, [$enemy], $deck);
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], $deck);
         $player->getHand()->add($draw);
 
         $combat->playCard($player, $draw);
@@ -103,7 +102,7 @@ final class CardPlayTest extends TestCase
         $meditation = new Card('Meditation', [
             new CardEffect(new RestoreManaEffect(2), new SelfTargetResolver()),
         ]);
-        $combat = new Combat($player, [$enemy], new Deck([$fireball, $meditation]));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], new Deck([$fireball, $meditation]));
 
         self::assertSame(3, $player->getManaPoints());
         $combat->playCard($player, $fireball, $enemy);
@@ -128,7 +127,7 @@ final class CardPlayTest extends TestCase
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
         $card = TestHelper::createFireballCard(cost: 4);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
         $this->expectException(NoManaToPlayCardException::class);
         $combat->playCard($player, $card, $enemy);
@@ -141,7 +140,7 @@ final class CardPlayTest extends TestCase
         $card = new Card('Low health fireball', [
             new CardEffect(new DamageEffect(5), new SelectedOpponentTarget()),
         ], cost: 1, requirements: [new MaxHealthRequirement(10)]);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
         $handBefore = $player->getHand()->getAll();
 
         try {
@@ -171,7 +170,7 @@ final class CardPlayTest extends TestCase
             new CardEffect(new HealEffect(3), new SelfTargetResolver()),
             new CardEffect(new DamageEffect(3), new SelectedOpponentTarget()),
         ], cost: 1);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
         $player->takeDamage(10);
         $handBefore = $player->getHand()->getAll();
 
@@ -192,7 +191,7 @@ final class CardPlayTest extends TestCase
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
         $card = TestHelper::createFireballCard(cost: 1);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
         $this->expectException(TargetRequiredException::class);
         try {
@@ -209,7 +208,7 @@ final class CardPlayTest extends TestCase
         $dead = new Enemy('Dead', 20, 0);
         $living = new Enemy('Living', 20, 0);
         $card = TestHelper::createFireballCard(cost: 1);
-        $combat = new Combat($player, [$dead, $living], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$dead, $living], TestHelper::createDeck($card));
         $dead->takeDamage(20);
 
         $this->expectException(InvalidTargetException::class);
@@ -227,7 +226,7 @@ final class CardPlayTest extends TestCase
         $player->takeDamage(18);
         $enemy = new Enemy('Enemy', 20, 2);
         $card = TestHelper::createFireballCard();
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
         $combat->endTurn($player);
 

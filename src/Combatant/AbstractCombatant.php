@@ -10,6 +10,7 @@ use WildDeck\Status\StatusInterface;
 abstract class AbstractCombatant implements CombatantInterface
 {
     protected const int MIN_LIFE_POINTS = 0;
+    protected const int INITIATIVE = 0;
 
     protected string $name;
     protected int $lifePoints;
@@ -87,5 +88,10 @@ abstract class AbstractCombatant implements CombatantInterface
                 unset($this->statuses[$index]);
             }
         }
+    }
+
+    public function getInitiativeModifier(): int
+    {
+        return static::INITIATIVE ;
     }
 }

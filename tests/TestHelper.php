@@ -7,11 +7,23 @@ namespace WildDeck\Tests;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\CardEffect;
 use WildDeck\Cards\Deck;
+use WildDeck\Combat\Combat;
+use WildDeck\Combat\InitiativeResolver;
+use WildDeck\Combatant\Enemy;
+use WildDeck\Combatant\Player;
 use WildDeck\Effect\DamageEffect;
 use WildDeck\Target\SelectedOpponentTarget;
 
 final class TestHelper
 {
+    /** @param list<Enemy> $enemies */
+    public static function createPlayerFirstCombat(Player $player, array $enemies, Deck $deck): Combat
+    {
+        $roller = new SequenceDiceRoller(20, ...array_fill(0, count($enemies), 1));
+
+        return new Combat($player, $enemies, $deck, new InitiativeResolver($roller));
+    }
+
     // Every card in this deck fits in the initial hand, regardless of shuffle.
     public static function createDeck(?Card $card = null): Deck
     {

@@ -7,7 +7,6 @@ namespace WildDeck\Tests\Combat;
 use PHPUnit\Framework\TestCase;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\Deck;
-use WildDeck\Combat\Combat;
 use WildDeck\Combat\Exception\CombatantNotInCombatException;
 use WildDeck\Combat\Exception\NotEnoughCardsToStartCombatException;
 use WildDeck\Combatant\Enemy;
@@ -20,7 +19,7 @@ final class CombatTest extends TestCase
     {
         $this->expectException(NotEnoughCardsToStartCombatException::class);
 
-        new Combat(new Player('Hero'), [new Enemy('Enemy', 20, 0)], new Deck([
+        TestHelper::createPlayerFirstCombat(new Player('Hero'), [new Enemy('Enemy', 20, 0)], new Deck([
             new Card('Only card', []),
         ]));
     }
@@ -30,7 +29,7 @@ final class CombatTest extends TestCase
         $player = new Player('Hero');
         $deck = TestHelper::createDeck();
 
-        new Combat($player, [new Enemy('Enemy', 20, 0)], $deck);
+        TestHelper::createPlayerFirstCombat($player, [new Enemy('Enemy', 20, 0)], $deck);
 
         self::assertSame(2, $player->getHand()->count());
         foreach ($deck->getAll() as $card) {
@@ -50,7 +49,7 @@ final class CombatTest extends TestCase
             new Card('Filler 4', []),
         ]);
 
-        $combat = new Combat($player, [$enemy], $deck);
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], $deck);
 
         self::assertSame(3, $player->getHand()->count());
         self::assertSame(3, $player->getManaPoints());
@@ -69,7 +68,7 @@ final class CombatTest extends TestCase
         $dead = new Enemy('Dead', 20, 0);
         $dead->takeDamage(20);
         $last = new Enemy('Last', 20, 0);
-        $combat = new Combat($player, [$first, $dead, $last], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $dead, $last], TestHelper::createDeck());
 
         self::assertSame([$first, $last], $combat->getOpponentsOf($player));
         self::assertSame([$player], $combat->getOpponentsOf($last));
@@ -79,7 +78,7 @@ final class CombatTest extends TestCase
     {
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $this->expectException(CombatantNotInCombatException::class);
         $combat->getOpponentsOf(new Enemy('Enemy', 20, 0));

@@ -7,7 +7,6 @@ namespace WildDeck\Tests\Status;
 use PHPUnit\Framework\TestCase;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\CardEffect;
-use WildDeck\Combat\Combat;
 use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
 use WildDeck\Effect\ApplyStatusEffect;
@@ -27,7 +26,7 @@ final class StatusLifecycleTest extends TestCase
         $card = new Card('Burn', [
             new CardEffect(new ApplyStatusEffect(new BurnStatus(2, 3)), new SelectedOpponentTarget()),
         ]);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
         $combat->playCard($player, $card, $enemy);
 
@@ -45,7 +44,7 @@ final class StatusLifecycleTest extends TestCase
     {
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $player->addStatus(new PoisonStatus(3));
         $combat->endTurn($player);
@@ -65,7 +64,7 @@ final class StatusLifecycleTest extends TestCase
     {
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $enemy->addStatus(new BurnStatus(2, 2));
         $enemy->addStatus(new PoisonStatus(3));
@@ -81,7 +80,7 @@ final class StatusLifecycleTest extends TestCase
     {
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 20, 0);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $enemy->addStatus(new BurnStatus(2, 3));
         $combat->endTurn($player);
@@ -105,7 +104,7 @@ final class StatusLifecycleTest extends TestCase
         $card = new Card('Regeneration', [
             new CardEffect(new ApplyStatusEffect(new RegenerationStatus(2, 3)), new SelfTargetResolver()),
         ]);
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
         $combat->playCard($player, $card);
         self::assertSame(5, $player->getLifePoints());
@@ -123,7 +122,7 @@ final class StatusLifecycleTest extends TestCase
         $enemy = new Enemy('Enemy', 12, 0);
         $enemy->takeDamage(1);
         $enemy->addStatus(new RegenerationStatus(3, 1));
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         self::assertSame(11, $enemy->getLifePoints());
         $combat->endTurn($player);

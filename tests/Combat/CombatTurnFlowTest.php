@@ -7,7 +7,6 @@ namespace WildDeck\Tests\Combat;
 use PHPUnit\Framework\TestCase;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\Deck;
-use WildDeck\Combat\Combat;
 use WildDeck\Combat\CombatOutcome;
 use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
@@ -22,7 +21,7 @@ final class CombatTurnFlowTest extends TestCase
         $first = new Enemy('First', 20, 2);
         $second = new Enemy('Second', 20, 3);
         $card = TestHelper::createFireballCard();
-        $combat = new Combat($player, [$first, $second], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $second], TestHelper::createDeck($card));
 
         $combat->endTurn($player);
 
@@ -36,10 +35,11 @@ final class CombatTurnFlowTest extends TestCase
     public function testDeadEnemyIsSkipped(): void
     {
         $player = new Player('Hero');
-        $dead = new Enemy('Dead', 20, 2);
+        $dead = new Enemy('Dead', 5, 2);
         $living = new Enemy('Living', 20, 3);
-        $combat = new Combat($player, [$dead, $living], TestHelper::createDeck());
-        $dead->takeDamage(20);
+        $card = TestHelper::createFireballCard();
+        $combat = TestHelper::createPlayerFirstCombat($player, [$dead, $living], TestHelper::createDeck($card));
+        $combat->playCard($player, $card, $dead);
 
         $combat->endTurn($player);
 
@@ -53,7 +53,7 @@ final class CombatTurnFlowTest extends TestCase
         $first = new Enemy('First', 2, 4);
         $second = new Enemy('Second', 20, 3);
         $card = TestHelper::createFireballCard();
-        $combat = new Combat($player, [$first, $second], TestHelper::createDeck($card));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $second], TestHelper::createDeck($card));
         $first->addStatus(new BurnStatus(2, 1));
 
         $combat->endTurn($player);
@@ -74,7 +74,7 @@ final class CombatTurnFlowTest extends TestCase
         $last = new Enemy('Last', 3, 0);
         $firstStrike = TestHelper::createFireballCard(3);
         $lastStrike = TestHelper::createFireballCard(3);
-        $combat = new Combat($player, [$first, $last], new Deck([$firstStrike, $lastStrike]));
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $last], new Deck([$firstStrike, $lastStrike]));
 
         $combat->playCard($player, $firstStrike, $first);
 
@@ -93,7 +93,7 @@ final class CombatTurnFlowTest extends TestCase
         $player = new Player('Hero');
         $enemy = new Enemy('Enemy', 2, 4);
         $enemy->addStatus(new BurnStatus(2, 1));
-        $combat = new Combat($player, [$enemy], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $combat->endTurn($player);
 
@@ -114,7 +114,7 @@ final class CombatTurnFlowTest extends TestCase
             new Card('Filler 3', []),
             new Card('Filler 4', []),
         ]);
-        $combat = new Combat($player, [$enemy], $deck);
+        $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], $deck);
         $player->takeMana(2);
         $player->addStatus(new BurnStatus(2, 1));
         $handBefore = $player->getHand()->getAll();
@@ -135,7 +135,7 @@ final class CombatTurnFlowTest extends TestCase
         $first = new Enemy('First', 20, 2);
         $second = new Enemy('Second', 20, 3);
         $second->addStatus(new BurnStatus(1, 1));
-        $combat = new Combat($player, [$first, $second], TestHelper::createDeck());
+        $combat = TestHelper::createPlayerFirstCombat($player, [$first, $second], TestHelper::createDeck());
 
         $combat->endTurn($player);
 
