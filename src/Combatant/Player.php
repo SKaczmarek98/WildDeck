@@ -13,9 +13,7 @@ class Player extends AbstractCombatant
     private const int MAX_LIFE_POINTS = 20;
     private const int MAX_MANA_POINTS = 3;
     private const int MIN_MANA_POINTS = 0;
-
     protected const int INITIATIVE = 10;
-
 
     private CardCollection $hand;
     private int $manaPoints;
@@ -71,5 +69,4 @@ class Player extends AbstractCombatant
             $this->manaPoints + $amount,
         );
     }
-
 }

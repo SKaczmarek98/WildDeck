@@ -92,6 +92,6 @@ abstract class AbstractCombatant implements CombatantInterface
 
     public function getInitiativeModifier(): int
     {
-        return static::INITIATIVE ;
+        return static::INITIATIVE;
     }
 }

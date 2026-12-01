@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WildDeck\Tests\Requirement;
 
 use PHPUnit\Framework\TestCase;
- use WildDeck\Combatant\Enemy;
+use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
 use WildDeck\Requirement\MinHealthRequirement;
 use WildDeck\Tests\TestHelper;

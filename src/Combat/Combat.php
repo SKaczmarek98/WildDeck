@@ -38,8 +38,6 @@ class Combat implements CombatInterface
     private CardCollection $drawPile;
     private CardCollection $discardPile;
     private ?CombatOutcome $outcome = null;
-    private readonly InitiativeResolver $initiativeResolver;
-
 
     /**
      * @throws NotEnoughCardsToStartCombatException
@@ -58,7 +56,7 @@ class Combat implements CombatInterface
         $this->discardPile = new CardCollection();
         $this->player = $player;
         $this->enemies = $enemies;
-        $this->combatants = $this->initiativeResolver->determineTurnOrder(
+        $this->combatants = $initiativeResolver->determineTurnOrder(
             array_merge(
                 [$player],
                 $enemies,
