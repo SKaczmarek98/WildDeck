@@ -7,7 +7,6 @@ namespace WildDeck\Tests\Status;
 use PHPUnit\Framework\TestCase;
 use WildDeck\Cards\Card;
 use WildDeck\Cards\CardEffect;
-use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
 use WildDeck\Effect\ApplyStatusEffect;
 use WildDeck\Status\BurnStatus;
@@ -15,6 +14,7 @@ use WildDeck\Status\PoisonStatus;
 use WildDeck\Status\RegenerationStatus;
 use WildDeck\Target\SelectedOpponentTarget;
 use WildDeck\Target\SelfTargetResolver;
+use WildDeck\Tests\Doubles\TestEnemy;
 use WildDeck\Tests\TestHelper;
 
 final class StatusLifecycleTest extends TestCase
@@ -22,7 +22,7 @@ final class StatusLifecycleTest extends TestCase
     public function testBurnCardDamagesTheEnemyOnItsTurnsForTheConfiguredDuration(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $card = new Card('Burn', [
             new CardEffect(new ApplyStatusEffect(new BurnStatus(2, 3)), new SelectedOpponentTarget()),
         ]);
@@ -43,7 +43,7 @@ final class StatusLifecycleTest extends TestCase
     public function testReapplyingPoisonAddsStacksAndDamageDecreasesUntilItExpires(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $player->addStatus(new PoisonStatus(3));
@@ -63,7 +63,7 @@ final class StatusLifecycleTest extends TestCase
     public function testBurnAndPoisonApplyAndExpireIndependently(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $enemy->addStatus(new BurnStatus(2, 2));
@@ -79,7 +79,7 @@ final class StatusLifecycleTest extends TestCase
     public function testReapplyingBurnExtendsDurationAndKeepsOriginalDamage(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());
 
         $enemy->addStatus(new BurnStatus(2, 3));
@@ -100,7 +100,7 @@ final class StatusLifecycleTest extends TestCase
     {
         $player = new Player('Hero');
         $player->takeDamage(15);
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $card = new Card('Regeneration', [
             new CardEffect(new ApplyStatusEffect(new RegenerationStatus(2, 3)), new SelfTargetResolver()),
         ]);
@@ -119,7 +119,7 @@ final class StatusLifecycleTest extends TestCase
     public function testEnemyRegenerationCannotExceedMaximumHealth(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 12, 0);
+        $enemy = new TestEnemy('Enemy', 12);
         $enemy->takeDamage(1);
         $enemy->addStatus(new RegenerationStatus(3, 1));
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());

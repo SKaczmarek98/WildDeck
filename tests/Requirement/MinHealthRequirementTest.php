@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace WildDeck\Tests\Requirement;
 
 use PHPUnit\Framework\TestCase;
-use WildDeck\Combatant\Enemy;
 use WildDeck\Combatant\Player;
 use WildDeck\Requirement\MinHealthRequirement;
+use WildDeck\Tests\Doubles\TestEnemy;
 use WildDeck\Tests\TestHelper;
 
 class MinHealthRequirementTest extends TestCase
@@ -15,7 +15,7 @@ class MinHealthRequirementTest extends TestCase
     public function testMinHealthRequirementIsSatisfiedAtTheHealthThreshold(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
 
         $player->takeDamage(10);
 
@@ -34,7 +34,7 @@ class MinHealthRequirementTest extends TestCase
     public function testMinHealthRequirementReturnsReasonWhenPlayerHasTooLowHp(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
 
         $requirement = new MinHealthRequirement(15);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck());

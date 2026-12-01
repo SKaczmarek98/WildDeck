@@ -7,7 +7,7 @@ namespace WildDeck\Tests\Combat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use WildDeck\Combat\InitiativeResolver;
-use WildDeck\Combatant\Enemy;
+use WildDeck\Tests\Doubles\TestEnemy;
 use WildDeck\Tests\SequenceDiceRoller;
 
 final class InitiativeResolverTest extends TestCase
@@ -26,10 +26,10 @@ final class InitiativeResolverTest extends TestCase
     {
         $combatants = [];
         foreach (['Zebra', 'Mango', 'Apple'] as $index => $name) {
-            $combatants[] = new class ($name, $modifiers[$index]) extends Enemy {
+            $combatants[] = new class ($name, $modifiers[$index]) extends TestEnemy {
                 public function __construct(string $name, private readonly int $modifier)
                 {
-                    parent::__construct($name, 20, 0);
+                    parent::__construct($name, 20);
                 }
 
                 public function getInitiativeModifier(): int
@@ -42,7 +42,7 @@ final class InitiativeResolverTest extends TestCase
         $resolver = new InitiativeResolver(new SequenceDiceRoller(...$rolls));
 
         self::assertSame(
-            array_map(static fn(int $index): Enemy => $combatants[$index], $expectedOrder),
+            array_map(static fn(int $index): TestEnemy => $combatants[$index], $expectedOrder),
             $resolver->determineTurnOrder($combatants),
         );
     }
@@ -52,9 +52,9 @@ final class InitiativeResolverTest extends TestCase
         $roller = new SequenceDiceRoller(3, 7, 20);
         $resolver = new InitiativeResolver($roller);
         $combatants = [
-            new Enemy('First', 20, 0),
-            new Enemy('Second', 20, 0),
-            new Enemy('Third', 20, 0),
+            new TestEnemy('First', 20),
+            new TestEnemy('Second', 20),
+            new TestEnemy('Third', 20),
         ];
 
         $resolver->determineTurnOrder($combatants);

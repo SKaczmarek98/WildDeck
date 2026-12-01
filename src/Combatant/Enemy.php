@@ -4,18 +4,10 @@ declare(strict_types=1);
 
 namespace WildDeck\Combatant;
 
-class Enemy extends AbstractCombatant
-{
-    public function __construct(
-        string      $name,
-        int         $maxLifePoints,
-        private int $attackDamage,
-    ) {
-        parent::__construct($name, $maxLifePoints);
-    }
+use WildDeck\Combat\CombatInterface;
 
-    public function attack(CombatantInterface $target): void
-    {
-        $target->takeDamage($this->attackDamage);
-    }
+abstract class Enemy extends AbstractCombatant
+{
+    abstract public function takeTurn(CombatInterface $combat): void;
+
 }

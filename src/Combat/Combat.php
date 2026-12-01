@@ -186,7 +186,7 @@ class Combat implements CombatInterface
 
     private function performEnemyTurn(Enemy $enemy): void
     {
-        $enemy->attack($this->player);
+        $enemy->takeTurn($this);
     }
 
     public function playCard(

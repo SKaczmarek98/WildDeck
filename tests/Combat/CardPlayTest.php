@@ -13,7 +13,7 @@ use WildDeck\Combat\Exception\CardNotInHandException;
 use WildDeck\Combat\Exception\CombatAlreadyEndedException;
 use WildDeck\Combat\Exception\NoManaToPlayCardException;
 use WildDeck\Combat\Exception\RequirementNotSatisfiedException;
-use WildDeck\Combatant\Enemy;
+use WildDeck\Combatant\Enemy\Goblin;
 use WildDeck\Combatant\Player;
 use WildDeck\Effect\DamageEffect;
 use WildDeck\Effect\DrawEffect;
@@ -24,6 +24,7 @@ use WildDeck\Target\Exception\InvalidTargetException;
 use WildDeck\Target\Exception\TargetRequiredException;
 use WildDeck\Target\SelectedOpponentTarget;
 use WildDeck\Target\SelfTargetResolver;
+use WildDeck\Tests\Doubles\TestEnemy;
 use WildDeck\Tests\TestHelper;
 
 final class CardPlayTest extends TestCase
@@ -31,8 +32,8 @@ final class CardPlayTest extends TestCase
     public function testDrainHitsOnlyTheSelectedEnemyHealsThePlayerAndSpendsMana(): void
     {
         $player = new Player('Hero');
-        $first = new Enemy('First', 20, 0);
-        $second = new Enemy('Second', 20, 0);
+        $first = new TestEnemy('First', 20);
+        $second = new TestEnemy('Second', 20);
         $card = new Card('Drain', [
             new CardEffect(new DamageEffect(3), new SelectedOpponentTarget()),
             new CardEffect(new HealEffect(3), new SelfTargetResolver()),
@@ -58,7 +59,7 @@ final class CardPlayTest extends TestCase
     public function testHealEffectCanHealAnEnemyUpToItsMaximumHealth(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 12, 0);
+        $enemy = new TestEnemy('Enemy', 12);
         $card = new Card('Heal opponent', [
             new CardEffect(new HealEffect(5), new SelectedOpponentTarget()),
         ]);
@@ -73,7 +74,7 @@ final class CardPlayTest extends TestCase
     public function testDrawCardAddsTwoCardsToThePlayersHand(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $draw = new Card('Draw', [
             new CardEffect(new DrawEffect(2), new SelfTargetResolver()),
         ]);
@@ -97,7 +98,7 @@ final class CardPlayTest extends TestCase
     public function testMeditationRestoresTwoManaUpToTheMaximum(int $manaCost, int $expectedMana): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $fireball = TestHelper::createFireballCard(cost: $manaCost);
         $meditation = new Card('Meditation', [
             new CardEffect(new RestoreManaEffect(2), new SelfTargetResolver()),
@@ -125,7 +126,7 @@ final class CardPlayTest extends TestCase
     public function testPlayerCannotPlayCardWithoutEnoughMana(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $card = TestHelper::createFireballCard(cost: 4);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
@@ -136,7 +137,7 @@ final class CardPlayTest extends TestCase
     public function testCardRequiresLowHealthBeforeItCanBePlayed(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $card = new Card('Low health fireball', [
             new CardEffect(new DamageEffect(5), new SelectedOpponentTarget()),
         ], cost: 1, requirements: [new MaxHealthRequirement(10)]);
@@ -164,8 +165,8 @@ final class CardPlayTest extends TestCase
     public function testInvalidTargetLeavesManaHandAndHealthUnchanged(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
-        $outsider = new Enemy('Outsider', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
+        $outsider = new TestEnemy('Outsider', 20);
         $card = new Card('Drain', [
             new CardEffect(new HealEffect(3), new SelfTargetResolver()),
             new CardEffect(new DamageEffect(3), new SelectedOpponentTarget()),
@@ -189,7 +190,7 @@ final class CardPlayTest extends TestCase
     public function testOmittingARequiredTargetPreservesManaAndHand(): void
     {
         $player = new Player('Hero');
-        $enemy = new Enemy('Enemy', 20, 0);
+        $enemy = new TestEnemy('Enemy', 20);
         $card = TestHelper::createFireballCard(cost: 1);
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
@@ -205,8 +206,8 @@ final class CardPlayTest extends TestCase
     public function testSelectingADeadEnemyPreservesManaAndHand(): void
     {
         $player = new Player('Hero');
-        $dead = new Enemy('Dead', 20, 0);
-        $living = new Enemy('Living', 20, 0);
+        $dead = new TestEnemy('Dead', 20);
+        $living = new TestEnemy('Living', 20);
         $card = TestHelper::createFireballCard(cost: 1);
         $combat = TestHelper::createPlayerFirstCombat($player, [$dead, $living], TestHelper::createDeck($card));
         $dead->takeDamage(20);
@@ -224,7 +225,7 @@ final class CardPlayTest extends TestCase
     {
         $player = new Player('Hero');
         $player->takeDamage(18);
-        $enemy = new Enemy('Enemy', 20, 2);
+        $enemy = new Goblin('Enemy', 20, 2);
         $card = TestHelper::createFireballCard();
         $combat = TestHelper::createPlayerFirstCombat($player, [$enemy], TestHelper::createDeck($card));
 
