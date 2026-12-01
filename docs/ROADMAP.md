@@ -26,7 +26,7 @@ vs
 
 The Player uses Cards.
 
-Enemies currently resolve their own automatic turns and perform a simple fixed-damage attack.
+Enemies currently resolve their own automatic turns through `Enemy::takeTurn()`. Goblin deals direct damage; Spider applies Poison.
 
 PvP is not a current requirement.
 
@@ -53,7 +53,9 @@ PvP is not a current requirement.
 - [x] Burn
 - [x] Poison
 - [x] Regeneration
-- [x] Basic Enemy fixed-damage attack
+- [x] Basic Enemy fixed-damage attack (Goblin)
+- [x] Polymorphic Enemy turns (`Enemy::takeTurn()`)
+- [x] First status-inflicting Enemy (Spider applies Poison)
 - [x] Initiative: d20 roll + Combatant modifier, stable turn order
 - [x] PHPUnit coverage for core Combat flow
 
@@ -221,26 +223,23 @@ This feature should be implemented after card-zone lifecycle rules are clearer.
 
 ## Enemies and AI
 
-### Current
+### Current — DONE (basic polymorphic actions)
 
 - [x] Enemy participates as a Combatant.
 - [x] Enemy has health and Statuses.
 - [x] Enemy can receive normal Effects.
-- [x] Enemy performs a basic fixed-damage attack automatically.
+- [x] `Combat` delegates Enemy turns to `Enemy::takeTurn()`.
+- [x] Goblin performs a basic fixed-damage attack automatically.
+- [x] Spider applies `PoisonStatus(1)` using the existing `ApplyStatusEffect`.
+- [x] PHPUnit tests cover Goblin, Spider, and generic turn flow with `TestEnemy`.
 
-### Enemy Actions — NEXT
+The current approach uses simple Enemy subclasses rather than a separate action/AI framework. Enemies do not play Cards.
 
-The preferred direction is that Enemies have their own actions rather than pretending to be Players with Cards.
+### Further Enemy actions — LATER
 
-Initial examples:
+Possible future examples:
 
 ```text
-Goblin
--> Attack
-
-Spider
--> Apply Poison
-
 Pyromancer
 -> Apply Burn
 
@@ -248,10 +247,11 @@ Healer
 -> Heal an ally
 ```
 
-- [ ] Introduce the first Enemy action that does something other than direct damage.
-- [ ] Investigate reusing existing `Effect` and targeting concepts for Enemy actions.
-- [ ] Do not create a large AI hierarchy before multiple real actions exist.
-- [ ] Do not give Enemies Cards unless a future mechanic provides a strong reason.
+- [ ] Add further distinct Enemy abilities when gameplay needs them.
+- [ ] Decide ally targeting when a healing or buffing Enemy is introduced.
+- [ ] Consider action composition only when multiple concrete behaviors reveal duplication.
+
+Do not create a large AI hierarchy or make Enemies play Cards without a concrete reason.
 
 ### Later AI
 
@@ -359,18 +359,17 @@ Move an idea into a planned section only when we decide to actually build it.
 
 This is guidance, not a hard commitment:
 
-1. First richer Enemy Action, e.g. Poison or Burn.
-2. Stun.
-3. Armor / damage-resolution work.
-4. Fatigue and Damage Boost.
-5. Further Mana/Stamina modifiers (temporary/max mana boosts).
-6. Card-play limit debuff.
-7. Temporary Cards.
-8. Persistent Deck / multiple Combats.
-9. Rewards, Gold, drops.
-10. Items / Trinkets.
-11. More advanced Enemy AI and bosses.
+1. Stun.
+2. Armor / damage-resolution work.
+3. Fatigue and Damage Boost.
+4. Further Mana/Stamina modifiers (temporary/max mana boosts).
+5. Card-play limit debuff.
+6. Temporary Cards.
+7. Persistent Deck / multiple Combats.
+8. Rewards, Gold, drops.
+9. Items / Trinkets.
+10. Further Enemy abilities and more advanced AI/bosses.
 
-Core initiative is complete. Situational initiative modifiers remain a separate later enhancement.
+Core initiative and the first distinct Enemy behaviors (Goblin attack / Spider Poison) are complete. Situational initiative modifiers and advanced Enemy AI remain later enhancements.
 
 Reorder this list when implementation teaches us something new.
