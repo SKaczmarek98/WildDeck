@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WildDeck\Combatant;
 
 use InvalidArgumentException;
+use WildDeck\Status\ActionBlockingStatusInterface;
 use WildDeck\Status\StatusInterface;
 
 abstract class AbstractCombatant implements CombatantInterface
@@ -93,5 +94,24 @@ abstract class AbstractCombatant implements CombatantInterface
     public function getInitiativeModifier(): int
     {
         return static::INITIATIVE;
+    }
+
+    public function consumeActionBlock(): bool
+    {
+        foreach ($this->statuses as $index => $status) {
+            if (!$status instanceof ActionBlockingStatusInterface) {
+                continue;
+            }
+
+            $status->consume();
+
+            if ($status->isExpired()) {
+                unset($this->statuses[$index]);
+            }
+
+            return true;
+        }
+
+        return false;
     }
 }

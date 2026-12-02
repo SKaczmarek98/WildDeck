@@ -109,6 +109,12 @@ class Combat implements CombatInterface
                 continue;
             }
 
+            if ($combatant->consumeActionBlock()) {
+                $this->moveToNextAliveCombatant();
+
+                continue;
+            }
+
             if ($combatant instanceof Player) {
                 $this->drawCardFor($combatant);
                 $combatant->restoreManaToMax();
@@ -217,6 +223,10 @@ class Combat implements CombatInterface
         $this->checkCombatEnd();
 
         $this->discardPile->add($player->getHand()->take($card));
+
+        if (!$this->isEnded() && $player->consumeActionBlock()) {
+            $this->endTurn($player);
+        }
     }
 
     private function validatePlayCard(

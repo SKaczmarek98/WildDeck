@@ -16,6 +16,7 @@ class Goblin extends Enemy
     ) {
         parent::__construct($name, $maxLifePoints);
     }
+
     public function takeTurn(CombatInterface $combat): void
     {
         foreach ($combat->getOpponentsOf($this) as $opponent) {

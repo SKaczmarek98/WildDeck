@@ -22,4 +22,6 @@ interface CombatantInterface
 
     public function getInitiativeModifier(): int;
 
+    public function consumeActionBlock(): bool;
+
 }
