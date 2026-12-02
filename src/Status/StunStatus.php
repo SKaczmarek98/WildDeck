@@ -8,13 +8,7 @@ use WildDeck\Combatant\CombatantInterface;
 
 class StunStatus implements ActionBlockingStatusInterface
 {
-    private bool $consumed;
-
-    public function __construct()
-    {
-        $this->consumed = false;
-    }
-
+    private bool $consumed = false;
 
     public function tryStack(StatusInterface $status): bool
     {
