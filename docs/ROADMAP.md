@@ -53,6 +53,7 @@ PvP is not a current requirement.
 - [x] Burn
 - [x] Poison
 - [x] Regeneration
+- [x] Stun — one non-stacking action block; turn-start statuses still process
 - [x] Basic Enemy fixed-damage attack (Goblin)
 - [x] Polymorphic Enemy turns (`Enemy::takeTurn()`)
 - [x] First status-inflicting Enemy (Spider applies Poison)
@@ -104,14 +105,17 @@ Do not design a large encounter modifier framework before one is actually needed
 
 Armor is expected to help expose the need for a real damage-resolution pipeline.
 
-### Stun
+### Stun — DONE
 
-- [ ] Add Stun.
-- [ ] A stunned Combatant skips its action/turn.
-- [ ] Define whether turn-start Statuses still process while stunned.
-- [ ] Define stacking / duration behavior.
+- [x] `StunStatus` blocks one action opportunity and then expires.
+- [x] Stun is binary: reapplying an active Stun does not stack or extend it.
+- [x] A stunned Combatant still processes Poison, Burn, and Regeneration at turn start.
+- [x] A stunned Player skips drawing Cards and restoring Mana for the blocked turn.
+- [x] Stun applied to the active Player during card play ends that turn only after all card effects resolve and the played Card leaves the Hand.
+- [x] Stun works for both Player and Enemy without special-casing specific Enemy types.
+- [x] PHPUnit tests cover action blocking, reapplication, self-Stun, turn-start Statuses, and combat-ending interactions.
 
-This should be implemented as a real turn-flow requirement, not by special-casing individual Enemies.
+Stun is consumed when it actually prevents an action, rather than automatically expiring during `processStatuses()`. A self-Stun on the active Player uses the current turn; their next turn is available.
 
 ### Fatigue
 
@@ -199,7 +203,6 @@ turn 5 -> 1 damage
 
 ### Future Status ideas
 
-- [ ] Stun
 - [ ] Fatigue
 - [ ] Damage Boost
 - [ ] Card-play limit debuff
@@ -359,16 +362,15 @@ Move an idea into a planned section only when we decide to actually build it.
 
 This is guidance, not a hard commitment:
 
-1. Stun.
-2. Armor / damage-resolution work.
-3. Fatigue and Damage Boost.
-4. Further Mana/Stamina modifiers (temporary/max mana boosts).
-5. Card-play limit debuff.
-6. Temporary Cards.
-7. Persistent Deck / multiple Combats.
-8. Rewards, Gold, drops.
-9. Items / Trinkets.
-10. Further Enemy abilities and more advanced AI/bosses.
+1. Armor / damage-resolution work.
+2. Fatigue and Damage Boost.
+3. Further Mana/Stamina modifiers (temporary/max mana boosts).
+4. Card-play limit debuff.
+5. Temporary Cards.
+6. Persistent Deck / multiple Combats.
+7. Rewards, Gold, drops.
+8. Items / Trinkets.
+9. Further Enemy abilities and more advanced AI/bosses.
 
 Core initiative and the first distinct Enemy behaviors (Goblin attack / Spider Poison) are complete. Situational initiative modifiers and advanced Enemy AI remain later enhancements.
 
