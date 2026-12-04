@@ -96,14 +96,25 @@ Guaranteed first actions or surprise rounds should be treated as separate gamepl
 
 Do not design a large encounter modifier framework before one is actually needed.
 
-### Armor
+### Armor — NEXT (design discussion; not implemented)
 
-- [ ] Add Armor as a gameplay mechanic.
-- [ ] Decide whether Armor is persistent points, a Status, or another Combatant property.
-- [ ] Define when Armor is consumed or refreshed.
-- [ ] Define its interaction with incoming damage.
+Working gameplay direction (discussed, subject to refinement):
 
-Armor is expected to help expose the need for a real damage-resolution pipeline.
+- [ ] Armor starts at 0 and is a temporary pool that absorbs incoming damage before HP (1 Armor absorbs 1 damage).
+- [ ] Armor is consumed as it absorbs damage; damage exceeding the remaining Armor reduces HP.
+- [ ] Cards can grant Armor; future Items may grant Armor in an appropriate turn event.
+- [ ] Unspent Armor expires at the start of its owner's next turn, rather than immediately at the end of the turn in which it was gained.
+- [ ] Define exact turn-start ordering of Armor expiration versus Status processing (including Stun).
+- [ ] Define which damage sources interact with Armor and how; do not assume all calls to `takeDamage()` should consume Armor.
+
+Tentative interaction ideas (NOT finalized):
+
+- **Poison:** should probably bypass Armor and damage HP directly, representing poison already in the bloodstream.
+- **Burn:** could interact differently with Armor, possibly causing extra damage to armored targets because heated armor increases the harm. Exact rule, numbers, and balance are undecided.
+- Different damage effects may need different mitigation / bypass behavior. Decide from concrete gameplay examples rather than introducing a generic damage-type framework immediately.
+- Revisit the intended **Burn timing and duration semantics** while designing these interactions; see the Burn section. Do not equate this open design question with a confirmed implementation bug.
+
+Armor is expected to help reveal whether a real damage-resolution pipeline is needed. Avoid building it before a concrete mechanic demonstrates the requirement.
 
 ### Stun — DONE
 
@@ -193,8 +204,11 @@ turn 5 -> 1 damage
 
 ### Burn
 
-- [x] Deals fixed damage for a configured number of owner turns.
+- [x] Current implementation deals fixed damage for a configured number of owner turns.
 - [x] Stacking currently extends duration while keeping the original Burn damage.
+- [ ] **Design review (not yet decided):** reconsider how Burn should work over time and whether it should interact with Armor (including a possible increased effect against armored targets).
+
+Current code processes Burn at owner turn start and decrements its duration. The proposed rework concerns intended gameplay behavior; the new rules are not agreed on yet.
 
 ### Regeneration
 
@@ -355,6 +369,7 @@ This section is for ideas worth preserving without treating them as accepted req
 - **IDEA:** companions or summons as future Combatants.
 - **IDEA:** special non-combat encounters.
 - **IDEA:** shops / merchants.
+- **IDEA / discussion checkpoint (Dec 2026):** Damage-source-specific Armor interactions, especially Poison bypassing protection and Burn potentially becoming stronger against Armor. Tentative only; revisit after discussing design ideas with a collaborator. See **Combat mechanics → Armor** and **Statuses → Burn**.
 
 Move an idea into a planned section only when we decide to actually build it.
 
