@@ -14,6 +14,9 @@ final class PlayerObservingEnemy extends TestEnemy
     /** @var list<array{mana: int, health: int, hand: array<int, Card>}> */
     public array $playerStates = [];
 
+    /** @var list<int> */
+    public array $playerArmor = [];
+
     public function __construct(private Player $player, private bool $stunOnFirstTurn = false)
     {
         parent::__construct('Enemy', 20);
@@ -22,6 +25,7 @@ final class PlayerObservingEnemy extends TestEnemy
     public function takeTurn(CombatInterface $combat): void
     {
         parent::takeTurn($combat);
+        $this->playerArmor[] = $this->player->getArmor();
         $this->playerStates[] = [
             'mana' => $this->player->getManaPoints(),
             'health' => $this->player->getLifePoints(),

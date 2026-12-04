@@ -97,6 +97,7 @@ class Combat implements CombatInterface
             $combatant = $this->getCurrentCombatant();
 
             $combatant->processStatuses();
+            $combatant->resetArmor();
             $this->checkCombatEnd();
 
             if ($this->isEnded()) {

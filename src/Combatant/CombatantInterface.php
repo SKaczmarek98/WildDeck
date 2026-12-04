@@ -10,7 +10,7 @@ interface CombatantInterface
 
     public function getLifePoints(): int;
 
-    public function takeDamage(int $amount): void;
+    public function takeDamage(int $amount, bool $bypassArmor = false): void;
 
     public function heal(int $amount): void;
 
@@ -23,5 +23,11 @@ interface CombatantInterface
     public function getInitiativeModifier(): int;
 
     public function consumeActionBlock(): bool;
+
+    public function resetArmor(): void;
+
+    public function addArmor(int $amount): void;
+
+    public function getArmor(): int;
 
 }
