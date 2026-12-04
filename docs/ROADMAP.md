@@ -54,6 +54,7 @@ PvP is not a current requirement.
 - [x] Poison
 - [x] Regeneration
 - [x] Stun — one non-stacking action block; turn-start statuses still process
+- [x] Armor — temporary absorption pool with Card support and bypassing damage rules
 - [x] Basic Enemy fixed-damage attack (Goblin)
 - [x] Polymorphic Enemy turns (`Enemy::takeTurn()`)
 - [x] First status-inflicting Enemy (Spider applies Poison)
@@ -96,25 +97,24 @@ Guaranteed first actions or surprise rounds should be treated as separate gamepl
 
 Do not design a large encounter modifier framework before one is actually needed.
 
-### Armor — NEXT (design discussion; not implemented)
+### Armor — DONE (core)
 
-Working gameplay direction (discussed, subject to refinement):
+Armor is a temporary defensive pool shared by Player and Enemies, not a persistent stat or Status.
 
-- [ ] Armor starts at 0 and is a temporary pool that absorbs incoming damage before HP (1 Armor absorbs 1 damage).
-- [ ] Armor is consumed as it absorbs damage; damage exceeding the remaining Armor reduces HP.
-- [ ] Cards can grant Armor; future Items may grant Armor in an appropriate turn event.
-- [ ] Unspent Armor expires at the start of its owner's next turn, rather than immediately at the end of the turn in which it was gained.
-- [ ] Define exact turn-start ordering of Armor expiration versus Status processing (including Stun).
-- [ ] Define which damage sources interact with Armor and how; do not assume all calls to `takeDamage()` should consume Armor.
+- [x] Starts at 0; `addArmor()` accumulates Armor granted by Cards through `AddArmorEffect`.
+- [x] Ordinary `takeDamage()` consumes Armor first (1 point absorbs 1 damage); any excess reduces HP.
+- [x] Armor never becomes negative; negative Armor grants are rejected.
+- [x] Armor remains available against subsequent opponents' attacks until the owner's next turn begins.
+- [x] Owner's turn-start Status effects resolve **before** `resetArmor()`, including during a turn skipped by Stun.
+- [x] The Player's own Card can grant Armor using the existing Effect and targeting model.
+- [x] `takeDamage($amount, bypassArmor: true)` lets a damage source bypass Armor without consuming it.
+- [x] Poison bypasses Armor and damages HP using its current decreasing-stack behavior.
+- [x] Burn bypasses Armor and damages HP. When the target still has Armor at the start-of-turn tick, Burn deals **50% more damage**, truncated to an integer. It does not consume Armor.
+- [x] PHPUnit coverage includes absorption, bypassing, initiative ordering, Stun, status timing, lethal status damage, and Card integration.
 
-Tentative interaction ideas (NOT finalized):
+Current Turn start order: process owner Statuses → reset owner's Armor → check combat outcome → handle skipped actions / normal action.
 
-- **Poison:** should probably bypass Armor and damage HP directly, representing poison already in the bloodstream.
-- **Burn:** could interact differently with Armor, possibly causing extra damage to armored targets because heated armor increases the harm. Exact rule, numbers, and balance are undecided.
-- Different damage effects may need different mitigation / bypass behavior. Decide from concrete gameplay examples rather than introducing a generic damage-type framework immediately.
-- Revisit the intended **Burn timing and duration semantics** while designing these interactions; see the Burn section. Do not equate this open design question with a confirmed implementation bug.
-
-Armor is expected to help reveal whether a real damage-resolution pipeline is needed. Avoid building it before a concrete mechanic demonstrates the requirement.
+Future Items may grant Armor, but Item ownership and triggers are **not implemented**. Reconsider a dedicated damage-resolution pipeline only when a concrete mechanic (such as Fatigue or Damage Boost) needs it.
 
 ### Stun — DONE
 
@@ -190,6 +190,7 @@ Avoid introducing a generic action-point system unless more mechanics require on
 - [x] Current Poison damage equals current stacks.
 - [x] Poison decreases after processing each owner turn.
 - [x] Reapplying Poison increases its stacks/duration.
+- [x] Poison damage bypasses Armor without consuming it.
 
 Current model example:
 
@@ -204,11 +205,12 @@ turn 5 -> 1 damage
 
 ### Burn
 
-- [x] Current implementation deals fixed damage for a configured number of owner turns.
-- [x] Stacking currently extends duration while keeping the original Burn damage.
-- [ ] **Design review (not yet decided):** reconsider how Burn should work over time and whether it should interact with Armor (including a possible increased effect against armored targets).
+- [x] Deals fixed base damage at the start of each owner's turn for a configured duration (unlike decreasing Poison).
+- [x] Stacking currently extends duration while keeping the original base damage.
+- [x] Bypasses Armor and deals 50% bonus damage (integer truncation) when the owner has Armor at the moment Burn resolves.
+- [x] Does not consume Armor; the owner's remaining Armor expires after turn-start Status processing.
 
-Current code processes Burn at owner turn start and decrements its duration. The proposed rework concerns intended gameplay behavior; the new rules are not agreed on yet.
+Future balancing of the 50% modifier is an open gameplay question, not missing core functionality.
 
 ### Regeneration
 
@@ -369,7 +371,7 @@ This section is for ideas worth preserving without treating them as accepted req
 - **IDEA:** companions or summons as future Combatants.
 - **IDEA:** special non-combat encounters.
 - **IDEA:** shops / merchants.
-- **IDEA / discussion checkpoint (Dec 2026):** Damage-source-specific Armor interactions, especially Poison bypassing protection and Burn potentially becoming stronger against Armor. Tentative only; revisit after discussing design ideas with a collaborator. See **Combat mechanics → Armor** and **Statuses → Burn**.
+- **IMPLEMENTED (Dec 2026):** Core damage-source-specific Armor interactions: Poison bypasses Armor and Burn bypasses Armor with a +50% bonus against armored targets. Future variations remain optional design ideas; see **Combat mechanics → Armor** and **Statuses → Burn**.
 
 Move an idea into a planned section only when we decide to actually build it.
 
@@ -377,16 +379,15 @@ Move an idea into a planned section only when we decide to actually build it.
 
 This is guidance, not a hard commitment:
 
-1. Armor / damage-resolution work.
-2. Fatigue and Damage Boost.
-3. Further Mana/Stamina modifiers (temporary/max mana boosts).
-4. Card-play limit debuff.
-5. Temporary Cards.
-6. Persistent Deck / multiple Combats.
-7. Rewards, Gold, drops.
-8. Items / Trinkets.
-9. Further Enemy abilities and more advanced AI/bosses.
+1. Fatigue and Damage Boost (decide whether a damage-resolution pipeline is warranted).
+2. Further Mana/Stamina modifiers (temporary/max mana boosts).
+3. Card-play limit debuff.
+4. Temporary Cards.
+5. Persistent Deck / multiple Combats.
+6. Rewards, Gold, drops.
+7. Items / Trinkets.
+8. Further Enemy abilities and more advanced AI/bosses.
 
-Core initiative and the first distinct Enemy behaviors (Goblin attack / Spider Poison) are complete. Situational initiative modifiers and advanced Enemy AI remain later enhancements.
+Core initiative, distinct Enemy behaviors, Stun, and temporary Armor with Poison/Burn interactions are complete. Situational initiative modifiers and advanced Enemy AI remain later enhancements.
 
 Reorder this list when implementation teaches us something new.
