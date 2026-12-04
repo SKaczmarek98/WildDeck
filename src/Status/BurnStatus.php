@@ -17,7 +17,16 @@ final class BurnStatus extends AbstractStatus
 
     protected function applyEffect(CombatantInterface $combatant): void
     {
-        $combatant->takeDamage($this->damage);
+        $damage = $this->damage;
+
+        if ($combatant->getArmor() > 0) {
+            $damage += $damage/2;
+        }
+
+        $combatant->takeDamage(
+                         (int) $damage,
+            bypassArmor: true
+        );
     }
 
 }

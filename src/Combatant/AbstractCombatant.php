@@ -12,10 +12,12 @@ abstract class AbstractCombatant implements CombatantInterface
 {
     protected const int MIN_LIFE_POINTS = 0;
     protected const int INITIATIVE = 0;
+    protected const int MIN_ARMOR_POINTS = 0;
 
     protected string $name;
     protected int $lifePoints;
     protected int $maxLifePoints;
+    protected int $armor;
 
     /** @var StatusInterface[] */
     protected array $statuses = [];
@@ -28,6 +30,7 @@ abstract class AbstractCombatant implements CombatantInterface
         $this->name = $name;
         $this->lifePoints = $maxLifePoints;
         $this->maxLifePoints = $maxLifePoints;
+        $this->armor = static::MIN_ARMOR_POINTS;
     }
 
     public function getName(): string
@@ -40,11 +43,21 @@ abstract class AbstractCombatant implements CombatantInterface
         return $this->lifePoints;
     }
 
-    public function takeDamage(int $amount): void
-    {
+    public function takeDamage(
+        int  $amount,
+        bool $bypassArmor = false
+    ): void {
         if ($amount < 0) {
             throw new InvalidArgumentException();
         }
+
+        if (!$bypassArmor) {
+            $absorbed = min($this->armor, $amount);
+
+            $this->armor -= $absorbed;
+            $amount -= $absorbed;
+        }
+
 
         $this->lifePoints = max(
             static::MIN_LIFE_POINTS,
@@ -113,5 +126,24 @@ abstract class AbstractCombatant implements CombatantInterface
         }
 
         return false;
+    }
+
+    public function addArmor(int $amount): void
+    {
+        if ($amount < 0) {
+            throw new InvalidArgumentException();
+        }
+
+        $this->armor += $amount;
+    }
+
+    public function resetArmor(): void
+    {
+        $this->armor = self::MIN_ARMOR_POINTS;
+    }
+
+    public function getArmor(): int
+    {
+        return $this->armor;
     }
 }

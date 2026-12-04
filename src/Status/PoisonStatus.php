@@ -16,6 +16,6 @@ final class PoisonStatus extends AbstractStatus
 
     protected function applyEffect(CombatantInterface $combatant): void
     {
-        $combatant->takeDamage($this->remainingTurns);
+        $combatant->takeDamage($this->remainingTurns, bypassArmor: true);
     }
 }

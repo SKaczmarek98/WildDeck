@@ -6,7 +6,7 @@ namespace WildDeck\Status;
 
 use WildDeck\Combatant\CombatantInterface;
 
-class StunStatus implements ActionBlockingStatusInterface
+final class StunStatus implements ActionBlockingStatusInterface
 {
     private bool $consumed = false;
 
